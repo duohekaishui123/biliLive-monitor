@@ -1013,6 +1013,21 @@ class BaoLiveController extends ChangeNotifier {
 
   Future<void>? _refreshInFlight;
 
+  /// 手动开始 / 停止录制，行为对齐电脑端卡片上的同名按钮：
+  /// 调 `/recorder/:id/start` 或 `/recorder/:id/stop`，成功后立刻拉一次列表，
+  /// 让卡片上的「录制中」脉冲点和时长不再等下一轮轮询才更新。
+  Future<void> setRoomRecording(
+    RecorderItem room, {
+    required bool start,
+  }) async {
+    if (start) {
+      await api.startRecord(room.id);
+    } else {
+      await api.stopRecord(room.id);
+    }
+    await refreshAll(silent: true);
+  }
+
   /// 由 `main.dart` 的 lifecycle 回调驱动：进后台停轮询，回前台立刻补一次。
   void setAppActive(bool active) {
     if (_appActive == active) return;

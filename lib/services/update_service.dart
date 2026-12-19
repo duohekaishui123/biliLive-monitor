@@ -11,8 +11,8 @@ import 'native_bridge.dart';
 ///
 /// Must stay in sync with `pubspec.yaml`; `test/version_sync_test.dart` fails
 /// the build if the two drift apart, so an update can never be "forgotten".
-const String kAppVersion = '1.2.16';
-const String kAppBuildNumber = '29';
+const String kAppVersion = '1.2.17';
+const String kAppBuildNumber = '30';
 
 /// Public GitHub repository slug hosting Releases for in-app updates.
 const String kUpdateRepo = 'duohekaishui123/biliLive-monitor';

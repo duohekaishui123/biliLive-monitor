@@ -105,7 +105,7 @@ void main() {
     await tester.tap(find.text('下一步'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('开播自动录制，点开看直播'), findsOneWidget);
+    expect(find.text('点开看直播，封面下角能直接开始 / 停止录制'), findsOneWidget);
   });
 
   test('hiResImageUrl upgrades platform thumbnail avatars', () {

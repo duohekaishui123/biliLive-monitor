@@ -1020,6 +1020,7 @@ class RoomCard extends StatelessWidget {
     required this.onTap,
     this.onDetail,
     this.onMenu,
+    this.onToggleRecord,
     this.onLongPress,
     this.selected = false,
     this.clock,
@@ -1032,6 +1033,9 @@ class RoomCard extends StatelessWidget {
   /// 点击「详情」查看录制详情；缺省时回落到 [onTap]。
   final VoidCallback? onDetail;
   final VoidCallback? onMenu;
+
+  /// 封面底部条上的「开始 / 停止录制」，对齐电脑端卡片的同名按钮。
+  final VoidCallback? onToggleRecord;
 
   /// 长按进入多选（房间页批量操作）。
   final VoidCallback? onLongPress;
@@ -1058,6 +1062,13 @@ class RoomCard extends StatelessWidget {
       if ((room.usedSource ?? '').isNotEmpty) room.usedSource!,
       if ((room.usedStreamLabel ?? '').isNotEmpty) room.usedStreamLabel!,
     ].join(' · ');
+
+    // 录制页卡片上的「开始 / 停止录制」：只有直播中或录制中才出现，
+    // 和电脑端一致（没开播的房间手动开始没有意义，服务端也会拒）。
+    final toggle = onToggleRecord;
+    final recordChip = (toggle != null && (isRec || room.living))
+        ? _RecordChip(recording: isRec, onTap: toggle)
+        : null;
 
     Widget bottomBar;
     if (isRec) {
@@ -1108,23 +1119,27 @@ class RoomCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
+            if (recordChip != null) ...[recordChip, const SizedBox(width: 6)],
             _DetailChip(onTap: detailTap),
           ],
         ),
       );
-    } else if (lastRecord != null) {
+    } else if (room.living || lastRecord != null) {
       bottomBar = _CardOverlay(
         child: Row(
           children: [
             Expanded(
               child: Text(
-                '上次录制：${_recentRecordText(lastRecord, now)}',
+                room.living
+                    ? (sourceLine.isEmpty ? '直播中' : '直播中 · $sourceLine')
+                    : '上次录制：${_recentRecordText(lastRecord!, now)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 11, color: Colors.white),
               ),
             ),
             const SizedBox(width: 6),
+            if (recordChip != null) ...[recordChip, const SizedBox(width: 6)],
             _DetailChip(onTap: detailTap),
           ],
         ),
@@ -1505,6 +1520,53 @@ class _CardTag extends StatelessWidget {
 }
 
 /// 卡片「详情」入口：信息条内为半透明小胶囊，无信息时右下角独立悬浮胶囊。
+/// 封面底部条上的录制开关（对齐电脑端卡片的「开始录制 / 停止录制」）。
+///
+/// 放在封面内的半透明胶囊里，而不是另起一行：卡片在网格里高度固定，
+/// 多一行会把同一排两张卡挤成不同高度，看起来就是“布局发斜”。
+class _RecordChip extends StatelessWidget {
+  const _RecordChip({required this.recording, required this.onTap});
+
+  final bool recording;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = BaoTokens.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+        decoration: BoxDecoration(
+          color: const Color(0x4D000000),
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              recording ? Icons.stop_rounded : Icons.play_arrow_rounded,
+              size: 12,
+              color: recording ? t.red : Colors.white,
+            ),
+            const SizedBox(width: 2),
+            Text(
+              recording ? '停止' : '开始',
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _DetailChip extends StatelessWidget {
   const _DetailChip({required this.onTap, this.standalone = false});
 

@@ -247,8 +247,18 @@ class _RoomCardMenuBodyState extends State<_RoomCardMenuBody> {
         ),
         const SizedBox(height: 6),
 
-        // 开始 / 停止录制已移除：录制由电脑端监控与自动录制负责，
-        // 手机端不再提供手动录制入口。
+        // 开始 / 停止录制曾经被整个删掉（当时的理由是"录制交给电脑端"），
+        // 但自动录制卡住时用户没法手动收尾，所以按电脑端行为补回。
+        _MenuRow(
+          label: room.isRecording ? '停止录制' : '开始录制',
+          onTap: _busy
+              ? null
+              : () => _run(
+                  () => _ctrl.setRoomRecording(room, start: !room.isRecording),
+                  successText: room.isRecording ? '已发送停止录制' : '已发送开始录制',
+                ),
+          hasBorder: true,
+        ),
         if (room.canCut)
           _MenuRow(
             label: '切割',

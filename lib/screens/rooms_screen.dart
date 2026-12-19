@@ -65,6 +65,30 @@ class _RoomsScreenState extends State<RoomsScreen> {
     ('recordTime', '录制时间'),
   ];
 
+  /// 卡片封面上的「开始 / 停止录制」。用 SnackBar 报结果而不是弹窗：
+  /// 用户通常正在滑列表，弹窗会打断滚动，消息条更轻。
+  Future<void> _toggleRecording(RecorderItem room) async {
+    final ctrl = widget.controller;
+    final starting = !room.isRecording;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      await ctrl.setRoomRecording(room, start: starting);
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(starting ? '已发送开始录制' : '已发送停止录制'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } catch (e) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text('${starting ? '开始' : '停止'}录制失败：$e'),
+          duration: const Duration(seconds: 4),
+        ),
+      );
+    }
+  }
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -98,7 +122,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
             // 头部三块（标题 / 统计 / 操作）统一 30dp 高度并居中对齐，
             // 之前统计文字靠 top:4 硬补偏移，视觉上会整行发斜。
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 14, 4),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -163,7 +187,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
 
             // 搜索（备注或房间号）+ 平台 / 录制状态 / 监听状态 / 排序。
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 14, 0),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
               child: Row(
                 children: [
                   Expanded(
@@ -348,6 +372,8 @@ class _RoomsScreenState extends State<RoomsScreen> {
                                 room: r,
                                 onOpenDetail: () => openRoom(r),
                               ),
+                              // 封面底部条上的开始/停止，行为和电脑端卡片一致。
+                              onToggleRecord: () => _toggleRecording(r),
                             );
                             return ListView.builder(
                               controller: _scrollController,
@@ -374,18 +400,23 @@ class _RoomsScreenState extends State<RoomsScreen> {
                                     : null;
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(child: cardFor(left)),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: right == null
-                                            ? const SizedBox.shrink()
-                                            : cardFor(right),
-                                      ),
-                                    ],
+                                  // IntrinsicHeight + stretch：同一排两张卡取较高者的高度，
+                                  // 底边对齐。之前用 start 对齐，标签行数量不同的两张卡
+                                  // 一高一低，整页看起来就是用户说的"有点斜"。
+                                  child: IntrinsicHeight(
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Expanded(child: cardFor(left)),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: right == null
+                                              ? const SizedBox.shrink()
+                                              : cardFor(right),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 );
                               },

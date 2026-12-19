@@ -45,10 +45,18 @@ final List<CoachStep> kHomeTourSteps = [
   CoachStep(
     target: TourTargets.addAction,
     title: '添加直播间',
-    body: '先复制直播链接，再点这里',
+    body: '贴直播间链接或房间号，支持一次加多个',
   ),
-  CoachStep(target: TourTargets.firstRoom, title: '直播间', body: '开播自动录制，点开看直播'),
-  CoachStep(target: TourTargets.roomsTab, title: '录制', body: '所有直播间都在这里管理'),
+  CoachStep(
+    target: TourTargets.firstRoom,
+    title: '直播间',
+    body: '点开看直播，封面下角能直接开始 / 停止录制',
+  ),
+  CoachStep(
+    target: TourTargets.roomsTab,
+    title: '录制',
+    body: '卡片上可开始/停止、切割，长按可批量选择',
+  ),
   CoachStep(target: TourTargets.queueTab, title: '队列', body: '录完的转码和上传进度'),
   CoachStep(target: TourTargets.mineTab, title: '我的', body: '账号授权、主题和检查更新'),
 ];

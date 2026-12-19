@@ -849,6 +849,14 @@ class BaoLiveApiClient {
     await _request('POST', '/recorder/$id/start', jsonBody: {'id': id});
   }
 
+  /// 停止录制（`POST /recorder/:id/stop`）。
+  ///
+  /// 电脑端卡片上的「停止录制」就是打这个接口。手机端曾经把开始/停止入口
+  /// 整个删掉，导致用户在自动录制出错时没法手动收尾，现在按电脑端行为补回。
+  Future<void> stopRecord(String id) async {
+    await _request('POST', '/recorder/$id/stop', jsonBody: {'id': id});
+  }
+
   /// 解析直播间链接 → 添加房间所需的**完整配置**
   /// （`GET /recorder/manager/resolve`）。
   ///
